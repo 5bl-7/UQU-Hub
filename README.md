@@ -184,3 +184,9 @@ UQU-Hub/
 - Mentor account creation by an administrator starts in `PENDING` and must be approved before sign-in.
 - Only authenticated Mentors can upload academic resources. Students can browse and download approved resources; the backend enforces the upload restriction regardless of the UI.
 - Passwords must be 8–72 characters and contain at least one letter and one digit (same rule for self-registration and admin-created accounts).
+- ## Booking life cycle
+
+- A student's request starts as `PENDING`.
+- The mentor accepts it (`ACCEPTED`, saying where the session happens) or rejects it (`REJECTED`), and a rejected request frees the slot again.
+- After the session the mentor marks it `COMPLETED`; only then can the student rate it, once.
+- The student can cancel a `PENDING` or `ACCEPTED` booking (`CANCELLED`), which also frees the slot.
