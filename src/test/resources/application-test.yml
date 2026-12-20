@@ -1,0 +1,17 @@
+# Used only by the automated tests (profile "test"): an in-memory H2 database in MySQL-compatibility mode,
+# so `mvn test` needs neither Docker nor a running MySQL server.
+spring:
+  datasource:
+    url: jdbc:h2:mem:uquhub_test;MODE=MySQL;DATABASE_TO_LOWER=TRUE;CASE_INSENSITIVE_IDENTIFIERS=TRUE;DB_CLOSE_DELAY=-1;LOCK_TIMEOUT=10000
+    username: sa
+    password: ""
+    driver-class-name: org.h2.Driver
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:schema-h2.sql
+uquhub:
+  upload-dir: ${java.io.tmpdir}/uqu-hub-test-uploads
+  login:
+    max-failures: 5
+    lock-minutes: 15

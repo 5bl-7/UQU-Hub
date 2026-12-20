@@ -1,0 +1,30 @@
+digraph Architecture {
+  graph [rankdir=TB, fontname="Helvetica", nodesep=0.35, ranksep=0.55, bgcolor="white", pad=0.3];
+  node  [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11, fillcolor="#eef3f8", color="#1f4e79"];
+  edge  [fontname="Helvetica", fontsize=9, color="#4a5568"];
+
+  browser [label="Web browser\nHTML + CSS + JavaScript (Arabic / English)\nstudent · mentor · admin", fillcolor="#dbe8f4"];
+
+  subgraph cluster_app {
+    label="Spring Boot application (Java 17) — Docker container 'app'"; fontname="Helvetica"; fontsize=11; color="#1f4e79"; style="rounded";
+    security [label="Security layer — Spring Security\nsession login · BCrypt · CSRF cookie/header · role checks (@PreAuthorize)\nlogin lock-out · JSON 401 / 403", fillcolor="#fde9d9", color="#b45309"];
+    subgraph cluster_api {
+      label="REST API — Spring MVC controllers"; fontsize=10; style="rounded,dashed";
+      auth [label="AuthController\n/api/auth"]; courses [label="CourseApiController\n/api/courses"]; mentors [label="MentorController\n/api/mentors"];
+      bookings [label="BookingController\n/api/bookings"]; resources [label="ResourceController\n/api/resources"]; ratings [label="RatingController\n/api/ratings"];
+      notif [label="NotificationController\n/api/notifications"]; admin [label="AdminController\n/api/admin"];
+    }
+    support [label="Shared services: NotificationService · CurrentUser · EmailPolicy · FileSignatureValidator\nApiExceptionHandler (one JSON error format) · Bean Validation"];
+    jdbc [label="Persistence — Spring JDBC (JdbcTemplate)\nparameterised SQL · @Transactional · SELECT ... FOR UPDATE"];
+  }
+
+  mysql [label="MySQL 8.4 — Docker container 'mysql'\n9 tables, foreign keys, check constraints", shape=cylinder, fillcolor="#e2f0d9", color="#2f6b2f"];
+  files [label="Upload volume /app/uploads\nrandom file names, outside the web root", shape=folder, fillcolor="#fff7d6", color="#8a6d00"];
+
+  browser -> security [label=" HTTPS/HTTP + JSON\n session cookie + X-XSRF-TOKEN"];
+  security -> {auth courses mentors bookings resources ratings notif admin};
+  {auth mentors bookings resources ratings notif admin} -> support [style=dashed, arrowhead=none];
+  support -> jdbc;
+  jdbc -> mysql [label=" JDBC (MySQL Connector/J)"];
+  resources -> files [label=" store / read files"];
+}

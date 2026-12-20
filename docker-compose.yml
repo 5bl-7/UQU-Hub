@@ -1,0 +1,47 @@
+# Fixed project name: renaming the folder keeps the same containers, database and uploaded files.
+name: uqu-hub
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: uqu-hub-mysql
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Riyadh
+      MYSQL_DATABASE: uqu_hub
+      MYSQL_USER: uqu_user
+      MYSQL_PASSWORD: ${DB_PASSWORD:-change_this_password}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-change_root_password}
+    ports:
+      - "3307:3306"
+    volumes:
+      - uqu_hub_mysql_data:/var/lib/mysql
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p$${MYSQL_ROOT_PASSWORD} --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+  app:
+    build: .
+    container_name: uqu-hub-app
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      TZ: Asia/Riyadh
+      JAVA_TOOL_OPTIONS: -Duser.timezone=Asia/Riyadh
+      DB_URL: jdbc:mysql://mysql:3306/uqu_hub?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Riyadh
+      DB_USERNAME: uqu_user
+      DB_PASSWORD: ${DB_PASSWORD:-change_this_password}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      UPLOAD_DIR: /app/uploads
+    ports:
+      - "8080:8080"
+    volumes:
+      - uqu_hub_uploads:/app/uploads
+volumes:
+  uqu_hub_mysql_data:
+  uqu_hub_uploads:
