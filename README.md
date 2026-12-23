@@ -190,3 +190,7 @@ UQU-Hub/
 - The mentor accepts it (`ACCEPTED`, saying where the session happens) or rejects it (`REJECTED`), and a rejected request frees the slot again.
 - After the session the mentor marks it `COMPLETED`; only then can the student rate it, once.
 - The student can cancel a `PENDING` or `ACCEPTED` booking (`CANCELLED`), which also frees the slot.
+
+## Team Members
+| Khalid Abdulwakeel Al-Sulami | q1yer | Project Development |
+
